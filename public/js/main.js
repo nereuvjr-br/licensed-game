@@ -3,7 +3,6 @@ import { GAMES, DEFAULT_GAME } from './games.js';
 import { MODES } from './modes.js';
 import { call, createLink } from './net.js';
 import { BW, RELEASE, TARGET, TARGET_STEP } from './arcade.js';
-import { paintThumbs } from './thumbs.js';
 import { sfx, unlock, toggleMute, isMuted } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -51,7 +50,7 @@ function pickMode(name) {
   for (const r of document.querySelectorAll('[name=mode]')) r.checked = r.value === mode;
   $('about').textContent = m.about;
   $('gameTitle').textContent = $('playName').textContent = m.title;
-  drawPreview();
+  $('preview').src = document.querySelector(`[name=mode][value=${mode}] + span img`).src;
   [$('hintMouse').textContent, $('hintTouch').textContent] = m.hint;
   $('homeMsg').textContent = '';
   $('legend').replaceChildren(...m.legend.map(([draw, scale, label, points]) => {
@@ -68,13 +67,6 @@ function pickMode(name) {
     li.append(cv, span);
     return li;
   }));
-}
-
-// A cena grande do painel é a mesma do cartão escolhido.
-function drawPreview() {
-  const from = document.querySelector(`[data-thumb="${mode}"]`), to = $('preview');
-  const h = (from.width * to.height) / to.width;
-  to.getContext('2d').drawImage(from, 0, (from.height - h) / 2, from.width, h, 0, 0, to.width, to.height);
 }
 
 async function goHome() {
@@ -183,9 +175,9 @@ function showPing(ms) {
 }
 
 function showOnline(n) {
-  const text = n === 1 ? '1 pessoa jogando' : `${n} pessoas jogando`;
-  $('online').textContent = text;
-  $('homeOnline').textContent = n === 0 ? 'Ninguém jogando agora' : `${text} agora`;
+  const text = (k) => (k === 1 ? '1 pessoa jogando' : `${k} pessoas jogando`);
+  $('online').textContent = text(Math.max(1, n)); // quem lê isto está jogando
+  $('homeOnline').textContent = n === 0 ? 'Ninguém jogando. O doce está sozinho!' : `${text(n)} agora`;
 }
 
 async function refreshOnline() {
@@ -212,6 +204,11 @@ function hud() {
   }
 }
 
+// Mudar o tamanho apaga o tabuleiro. Com a partida parada, ninguém mais o desenharia.
+new ResizeObserver(() => requestAnimationFrame(() => {
+  if (g && $('board').clientWidth && (paused || !running)) renderer.draw(g);
+})).observe($('board'));
+
 // ---------- pausa ----------
 const pauseLeft = () => PAUSE_BUDGET_MS - (performance.now() - startedAt - g.tick * STEP_MS);
 
@@ -219,7 +216,7 @@ function pause(quitting = false) {
   if (!running || paused) return;
   paused = true;
   letGo();
-  $('pauseTitle').textContent = quitting ? 'Quer sair?' : 'Pausado';
+  $('pauseTitle').textContent = quitting ? 'Já vai embora?' : 'Pausa pro docinho';
   $('quitWarn').hidden = !quitting;
   cancelAnimationFrame(frame);
   show('pause');
@@ -254,6 +251,8 @@ async function finish() {
   running = false;
   const id = gameId;
   $('endTitle').textContent = g.phase === 'win' ? MODES[mode].winTitle ?? 'Lic comeu tudo!' : 'PERDEU, CANALHA!!!';
+  const { jokes } = MODES[mode];
+  $('endJoke').textContent = g.phase === 'win' ? 'O médico pediu demissão, e o Lic perguntou se tinha mais.' : jokes[Math.floor(Math.random() * jokes.length)];
   $('endScore').textContent = fmt(g.score);
   $('endMsg').textContent = 'Conferindo sua pontuação…';
   $('nameForm').hidden = true;
@@ -435,7 +434,7 @@ $('againBtn').addEventListener('click', start);
 $('homeBtn').addEventListener('click', () => { gameId = null; goHome(); });
 
 for (const r of document.querySelectorAll('[name=mode]')) {
-  r.addEventListener('change', () => { general = false; pickMode(r.value); loadRanking(); });
+  r.addEventListener('change', () => { general = false; pickMode(r.value); loadRanking(); history.replaceState(null, '', `/jogo/${mode}`); });
 }
 for (const [id, all] of [['tabGame', false], ['tabAll', true]]) {
   $(id).addEventListener('click', () => { general = all; loadRanking(); });
@@ -472,7 +471,7 @@ $('pixCopy').addEventListener('click', async () => {
 
 let saved = null;
 try { saved = localStorage.getItem('jogo'); } catch { /* sem armazenamento */ }
-pickMode(saved);
+// Quem chega por /jogo/<nome> já encontra esse jogo escolhido.
+pickMode(location.pathname.match(/^\/jogo\/(\w+)$/)?.[1] ?? saved);
 muteLabel();
 goHome();
-paintThumbs().then(drawPreview);

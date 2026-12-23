@@ -1,6 +1,6 @@
-# Doce de Lic
+# Doce do Lic
 
-O Licensed atrás de doce de leite em nove joguinhos de navegador, com ranking conferido pelo servidor.
+O Lic está pré-diabético, o médico cortou o doce de leite, e a sua missão é ajudar esse homem a se ferrar. Nove joguinhos de navegador, com ranking conferido pelo servidor. A história é de mentira; o ranking, não.
 
 **Jogue em [licensed.nereujr.com.br](https://licensed.nereujr.com.br)**, no computador ou no celular.
 
@@ -51,12 +51,14 @@ public/                tudo que vai para o navegador
   js/snake.js          motor das Cobrinhas
   js/arcade.js         motores dos seis jogos de ação
   js/games.js          lista de motores, usada também pelo servidor
-  js/modes.js          textos, controles e visual de cada jogo
+  js/info.js           nome e descrição de cada jogo, na tela e nos buscadores
+  js/modes.js          regras, controles e visual de cada jogo
   js/render*.js        desenho no canvas
   js/main.js           telas, controles e laço da partida
   js/net.js            envio das teclas
 test/                  testes (node --test)
 tools/pix.py           gera o botão de contribuição por Pix
+tools/miniaturas.mjs   refaz as imagens dos cartões
 deploy.sh              publica por SSH em um servidor com Docker
 ```
 
@@ -68,7 +70,7 @@ Os motores rodam no navegador e no servidor e precisam dar o mesmo resultado nos
 
 O Docker sobe dois contêineres: o jogo, sem porta aberta, e um túnel da Cloudflare.
 
-1. Copie `.env.example` para `.env` e preencha o token do túnel e o servidor.
+1. Copie `.env.example` para `.env` e preencha o token do túnel, o endereço do site e o servidor.
 2. Na Cloudflare, aponte o endereço público do túnel para `http://game:3000`.
 3. Rode `bash deploy.sh`.
 
@@ -87,6 +89,6 @@ Código aberto sob a licença [MIT](LICENSE): pode copiar, modificar e publicar 
 
 Se publicar um jogo feito a partir deste, peço também que cite na página:
 
-> Baseado em [Doce de Lic](https://github.com/nereuvjr-br/licensed-game), de Nereu Jr
+> Baseado em [Doce do Lic](https://github.com/nereuvjr-br/licensed-game), de Nereu Jr
 
 A imagem do Licensed (`public/assets/` e as que aparecem em `docs/`) **não** está incluída: para usar o jogo com outro personagem, troque `lic.webp` (corpo) e `lic-rosto.webp` (rosto).

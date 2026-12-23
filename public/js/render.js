@@ -277,10 +277,10 @@ export function createRenderer(canvas) {
       const mid = (W / 2) * T;
       if (g.phase === 'ready') {
         if (g.timer > READY_TICKS / 4) text(LEVELS[g.level].name, mid, 7.5 * T, 27, '#fff3d6');
-        text(g.timer > READY_TICKS / 4 ? 'Prepare-se' : 'Já!', mid, 12.5 * T, 24, '#f7b32b');
+        text(g.timer > READY_TICKS / 4 ? 'Segura o pote!' : 'Vai!', mid, 12.5 * T, 24, '#f7b32b');
       } else if (g.phase === 'dying' || g.phase === 'over') {
         drawDefeat(c, g);
-      } else if (g.phase === 'clear') text('Fase limpa!', mid, 12.5 * T, 34, '#f7b32b');
+      } else if (g.phase === 'clear') text('Raspou o pote!', mid, 12.5 * T, 34, '#f7b32b');
     },
   };
 }

@@ -11,6 +11,7 @@ services:
     # Sem porta publicada: o jogo só é acessível pelo túnel, então dá para confiar no IP que ele informa.
     environment:
       TRUST_PROXY: "1"
+      SITE_URL: ${SITE_URL:-https://licensed.nereujr.com.br}
     volumes:
       - ranking:/app/data
 

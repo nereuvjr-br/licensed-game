@@ -119,7 +119,8 @@ export function drawSpoon(c, x, tip, end, w = 62) {
   c.restore();
 }
 
-function scene(paint, title) {
+// y: altura do título e do aviso de início, onde não cobrem nada importante.
+function scene(paint, title, y = 190) {
   return (canvas) => {
     const view = setup(canvas);
     const { c } = view;
@@ -136,7 +137,7 @@ function scene(paint, title) {
         c.clip();
         paint(c, g, own);
         pops.draw();
-        banner(c, g, title(g));
+        banner(c, g, title(g), y, y + 48);
         c.restore();
       },
     };
@@ -206,7 +207,7 @@ export const voadorRenderer = scene((c, g) => {
   c.beginPath(); c.moveTo(-8, 11); c.quadraticCurveTo(-34, 10 + flap, -57, 17 + flap); c.lineTo(-51, 34 - flap); c.quadraticCurveTo(-24, 30, 2, 25); c.fill();
   c.restore();
   drawFace(c, 60, A.FLY.x, g.y + bob, { flip: -1, turn: turn * 0.6 });
-}, () => 'Lic Voador');
+}, () => 'Lic Voador', 390);
 
 // ---------- Corrida do Lic ----------
 export const corridaRenderer = scene((c, g) => {
@@ -299,7 +300,7 @@ export const quebraRenderer = scene((c, g, own) => {
     circle(c, b.x, b.y, A.BALL, '#f0a94a');
     circle(c, b.x - 3, b.y - 3, 3, '#fff0c9');
   }
-}, (g) => A.quebraName(g));
+}, (g) => A.quebraName(g), 430);
 
 // ---------- Torre de Potes ----------
 function crate(c, x, y, w, shade) {
@@ -360,7 +361,7 @@ export const torreRenderer = scene((c, g, own) => {
     c.textAlign = 'center';
     c.fillText(`Perfeito x${g.combo}`, BW / 2, 38);
   }
-}, () => 'Torre de Potes');
+}, () => 'Torre de Potes', 348);
 
 // ---------- Invasão das Formigas ----------
 export const invasaoRenderer = scene((c, g) => {
@@ -393,4 +394,4 @@ export const invasaoRenderer = scene((c, g) => {
   }
   const blink = g.phase === 'dying' && (g.timer >> 3) & 1;
   if (!blink) drawBody(c, 84, g.m.x, A.SHIP_Y, { turn: g.phase === 'dying' ? Math.sin(g.timer * 0.5) * 0.3 : 0 });
-}, (g) => `Onda ${g.level + 1}`);
+}, (g) => `Onda ${g.level + 1}`, 390);

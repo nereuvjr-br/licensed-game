@@ -8,9 +8,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import { TPS } from './public/js/engine.js';
 import { GAMES, DEFAULT_GAME } from './public/js/games.js';
+import { INFO } from './public/js/info.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(ROOT, 'public');
+
+// Endereço público, usado no que os buscadores e as redes sociais leem.
+const HTML_SITE = 'https://licensed.nereujr.com.br'; // o que está escrito no index.html
+const SITE = (process.env.SITE_URL || HTML_SITE).replace(/\/+$/, '');
 
 const AHEAD_TICKS = 60; // folga para oscilação de rede
 const PAUSE_BUDGET_S = 95; // o cliente mostra 90 s; o resto é folga
@@ -19,16 +24,19 @@ const CLAIM_MS = 15 * 60_000;
 const MAX_GAMES = 5000;
 const ONLINE_MS = 15_000; // sem jogadas novas por esse tempo (pausa, aba fechada), sai da contagem
 
+const NOTHING = 'Não tem nada aqui. O Lic já comeu.';
 const MIME = {
+  '.txt': 'text/plain; charset=utf-8',
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
 };
 
 const HEADERS = {
   'Content-Security-Policy':
     "default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; " +
-    "font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; " +
+    "font-src https://fonts.gstatic.com; img-src 'self' data:; manifest-src 'self'; connect-src 'self'; " +
     "base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
@@ -45,6 +53,29 @@ function fingerprint() {
 }
 const BUILD = fingerprint();
 const version = () => (process.env.NODE_ENV === 'production' ? BUILD : fingerprint());
+
+// A mesma página, com título, descrição e endereço próprios quando é a de um jogo.
+function pageFor(html, game) {
+  const base = html.replaceAll(HTML_SITE, SITE)
+    .replace(/(href|src)="\/(?=js\/|assets\/|style\.css)/g, `$1="/v/${version()}/`);
+  if (!game) return base;
+  const { title, about, seo } = INFO[game];
+  const full = `${title}: jogue grátis online | Doce do Lic`;
+  return base
+    .replace(/<title>[^<]*/, `<title>${full}`)
+    .replace(/((?:property|name)="og:title" content=")[^"]*/, `$1${full}`)
+    .replace(/(name="description" content=")[^"]*/, `$1${seo}`)
+    .replace(/(property="og:description" content=")[^"]*/, `$1${seo}`)
+    .replace(/(rel="canonical" href=")[^"]*/, `$1${SITE}/jogo/${game}`)
+    .replace(/(property="og:url" content=")[^"]*/, `$1${SITE}/jogo/${game}`)
+    .replace('<h2 id="gameTitle">', `<h2 id="gameTitle">${title}`)
+    .replace('<p id="about">', `<p id="about">${about}`);
+}
+const sitemap = () => `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${['/', ...Object.keys(GAMES).map((g) => `/jogo/${g}`)].map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join('\n')}
+</urlset>
+`;
 
 class ApiError extends Error {
   constructor(status, code) { super(code); this.status = status; this.code = code; }
@@ -237,19 +268,26 @@ export function createApp({ dbPath, now = () => performance.now(), trustProxy = 
 
   async function serveStatic(req, res, pathname) {
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'text/plain', 'Método não permitido');
-    if (pathname === '/' || pathname === '/index.html') {
+    if (trustProxy && req.headers['x-forwarded-proto'] === 'http') {
+      return send(res, 301, 'text/plain', '', { Location: SITE + encodeURI(pathname) });
+    }
+    if (pathname === '/robots.txt') return send(res, 200, 'text/plain; charset=utf-8', `User-agent: *\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+    if (pathname === '/sitemap.xml') return send(res, 200, 'application/xml; charset=utf-8', sitemap());
+    if (pathname === '/index.html') return send(res, 301, 'text/plain', '', { Location: '/' });
+    const game = pathname.match(/^\/jogo\/(\w+)$/)?.[1];
+    if (pathname === '/' || (game && Object.hasOwn(GAMES, game))) {
       const html = await readFile(path.join(PUBLIC, 'index.html'), 'utf8');
-      return send(res, 200, MIME['.html'], html.replace(/(href|src)="\/(?=js\/|assets\/|style\.css)/g, `$1="/v/${version()}/`), { 'Cache-Control': 'no-store' });
+      return send(res, 200, MIME['.html'], pageFor(html, game), { 'Cache-Control': 'no-store' });
     }
     const v = pathname.match(/^\/v\/([0-9a-f]{12})(\/.+)$/);
     const file = path.join(PUBLIC, v ? v[2] : pathname);
     const cache = v && v[1] === version() ? 'public, max-age=31536000, immutable' : 'no-store';
     const type = MIME[path.extname(file).toLowerCase()];
-    if (!file.startsWith(PUBLIC + path.sep) || !type) return send(res, 404, 'text/plain', 'Nada aqui');
+    if (!file.startsWith(PUBLIC + path.sep) || !type) return send(res, 404, MIME['.txt'], NOTHING);
     try {
       send(res, 200, type, await readFile(file), { 'Cache-Control': cache });
     } catch {
-      send(res, 404, 'text/plain', 'Nada aqui');
+      send(res, 404, MIME['.txt'], NOTHING);
     }
   }
 

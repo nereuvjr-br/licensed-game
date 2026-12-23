@@ -170,7 +170,8 @@ test('página aponta para arquivos versionados; versão velha nunca é guardada'
   const page = await fetch(base);
   const html = await page.text();
   assert.equal(page.headers.get('cache-control'), 'no-store');
-  const urls = [...html.matchAll(/(?:href|src)="(\/[^"]+)"/g)].map((m) => m[1]);
+  const urls = [...html.matchAll(/(?:href|src)="(\/[^"]+)"/g)].map((m) => m[1])
+    .filter((u) => !u.startsWith('/jogo/') && u !== '/site.webmanifest');
   assert.ok(urls.length >= 4);
   for (const u of urls) {
     assert.match(u, /^\/v\/[0-9a-f]{12}\//);
@@ -191,4 +192,32 @@ test('ranking geral soma as posições por nome', async (t) => {
   }
   const { top } = await (await fetch(`${ctx.base}/api/geral`)).json();
   assert.deepEqual(top.map((p) => [p.name, p.score, p.games]), [['Ana', 20, 2], ['Beto', 10, 1]]);
+});
+
+test('buscadores: cada jogo tem página própria, sitemap e robots', async (t) => {
+  const { base } = await boot(t);
+  const get = async (p) => { const r = await fetch(base + p, { redirect: 'manual' }); return [r.status, await r.text(), r.headers]; };
+  const seen = new Set();
+  const [, map] = await get('/sitemap.xml');
+  for (const p of ['/', ...Object.keys(GAMES).map((g) => `/jogo/${g}`)]) {
+    const [status, html] = await get(p);
+    assert.equal(status, 200, p);
+    const pick = (re) => html.match(re)[1];
+    const title = pick(/<title>([^<]+)</), desc = pick(/name="description" content="([^"]+)"/);
+    assert.ok(title.length <= 65 && desc.length >= 100 && desc.length <= 165, `${p}: ${title.length}/${desc.length}`);
+    assert.equal(pick(/og:title" content="([^"]+)"/), title);
+    const url = pick(/rel="canonical" href="([^"]+)"/);
+    assert.equal(new URL(url).pathname, p);
+    assert.equal(pick(/og:url" content="([^"]+)"/), url);
+    assert.ok(map.includes(`<loc>${url}</loc>`), p);
+    JSON.parse(pick(/ld\+json">(.+?)<\/script>/));
+    seen.add(title).add(desc);
+  }
+  assert.equal(seen.size, 20);
+  assert.match((await get('/robots.txt'))[1], /Sitemap: https:/);
+  assert.equal((await get('/jogo/constructor'))[0], 404);
+  assert.equal((await get('/index.html'))[0], 301);
+  for (const n of ['icone-96.png', 'icone-180.png', 'icone-192.png', 'icone-512.png', 'compartilhar.jpg']) assert.equal((await get(`/assets/${n}`))[0], 200, n);
+  assert.match((await get('/site.webmanifest'))[2].get('content-type'), /manifest/);
+  assert.match((await fetch(base)).headers.get('content-security-policy'), /manifest-src 'self'/);
 });

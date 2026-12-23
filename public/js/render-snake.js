@@ -44,12 +44,12 @@ export function popper(c, color) {
   };
 }
 
-export function banner(c, g, title) {
+export function banner(c, g, title, y = 6 * T, y2 = 14.5 * T) {
   const mid = (W / 2) * T;
   if (g.phase === 'ready') {
-    drawText(c, title, mid, 6 * T, 34, '#fff3d6');
-    drawText(c, g.timer > 25 ? 'Prepare-se' : 'Já!', mid, 14.5 * T, 26, '#f7b32b');
-  } else if (g.phase === 'clear') drawText(c, 'Fase limpa!', mid, 10 * T, 44, '#f7b32b');
+    drawText(c, title, mid, y, 34, '#fff3d6');
+    drawText(c, g.timer > 25 ? 'Segura o pote!' : 'Vai!', mid, y2, 26, '#f7b32b');
+  } else if (g.phase === 'clear') drawText(c, 'Raspou o pote!', mid, 10 * T, 44, '#f7b32b');
   else if (g.phase === 'dying' || g.phase === 'over') drawDefeat(c, g);
 }
 
