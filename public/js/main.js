@@ -50,6 +50,8 @@ function pickMode(name) {
   try { localStorage.setItem('jogo', mode); } catch { /* sem armazenamento */ }
   for (const r of document.querySelectorAll('[name=mode]')) r.checked = r.value === mode;
   $('about').textContent = m.about;
+  $('gameTitle').textContent = $('playName').textContent = m.title;
+  drawPreview();
   [$('hintMouse').textContent, $('hintTouch').textContent] = m.hint;
   $('homeMsg').textContent = '';
   $('legend').replaceChildren(...m.legend.map(([draw, scale, label, points]) => {
@@ -68,10 +70,17 @@ function pickMode(name) {
   }));
 }
 
+// A cena grande do painel é a mesma do cartão escolhido.
+function drawPreview() {
+  const from = document.querySelector(`[data-thumb="${mode}"]`), to = $('preview');
+  const h = (from.width * to.height) / to.width;
+  to.getContext('2d').drawImage(from, 0, (from.height - h) / 2, from.width, h, 0, 0, to.width, to.height);
+}
+
 async function goHome() {
   show('home');
   document.body.style.backgroundColor = '';
-  $('playBtn').focus();
+  $('playBtn').focus({ preventScroll: true });
   refreshOnline();
   loadRanking();
 }
@@ -79,7 +88,7 @@ async function goHome() {
 async function loadRanking() {
   try {
     const asked = general ? 'geral' : mode;
-    $('rankTitle').textContent = general ? 'Ranking geral' : MODES[mode].title;
+    $('rankTitle').textContent = general ? 'Ranking geral' : 'Ranking';
     $('rankNote').hidden = !general;
     $('legend').hidden = general;
     $('tabGame').setAttribute('aria-pressed', String(!general));
@@ -466,4 +475,4 @@ try { saved = localStorage.getItem('jogo'); } catch { /* sem armazenamento */ }
 pickMode(saved);
 muteLabel();
 goHome();
-paintThumbs();
+paintThumbs().then(drawPreview);

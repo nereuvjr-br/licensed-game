@@ -76,6 +76,17 @@ O ranking fica no volume `ranking` e sobrevive a novas publicações. Publicar e
 
 **Atenção ao Pix:** o botão "Contribuir com Pix" vem com a chave do autor do jogo. Para usar a sua, preencha as variáveis `PIX_*` no `.env` e rode `python tools/pix.py` (precisa do `reportlab`). Para tirar o botão, apague a pasta `public/pix`.
 
+## Autor
+
+Feito por **Nereu Vieira Jr.**, Especialista em TI e Desenvolvedor Full Stack em Campina Grande, PB.
+[Site](https://www.nereujr.com.br/) · [LinkedIn](https://www.linkedin.com/in/nereu-vieira-jr-b8680538a/) · [GitHub](https://github.com/nereuvjr-br)
+
 ## Licença
 
-O código é [MIT](LICENSE). A imagem do Licensed (`public/assets/` e as que aparecem em `docs/`) **não** está incluída: para usar o jogo com outro personagem, troque `lic.webp` (corpo) e `lic-rosto.webp` (rosto).
+Código aberto sob a licença [MIT](LICENSE): pode copiar, modificar e publicar a sua versão, **mantendo o aviso de autoria**, com o nome de Nereu Jr, nas cópias do código.
+
+Se publicar um jogo feito a partir deste, peço também que cite na página:
+
+> Baseado em [Doce de Lic](https://github.com/nereuvjr-br/licensed-game), de Nereu Jr
+
+A imagem do Licensed (`public/assets/` e as que aparecem em `docs/`) **não** está incluída: para usar o jogo com outro personagem, troque `lic.webp` (corpo) e `lic-rosto.webp` (rosto).

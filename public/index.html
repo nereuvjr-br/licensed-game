@@ -39,41 +39,63 @@
   </main>
 
   <section id="home" class="screen">
-    <div class="label">
-      <div class="brand">
-        <img src="/assets/lic.webp" alt="Licensed" class="hero">
-        <h1>Doce <br>de Lic</h1>
+    <svg class="drip" viewBox="0 0 1600 120" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path fill="#7a3d12" d="M0 0V40C36 40 34 94 70 94C112 94 108 36 150 36C184 36 181 64 215 64C254 64 251 32 290 32C333 32 329 118 372 118C415 118 412 34 455 34C499 34 496 58 540 58C576 58 574 30 610 30C657 30 653 82 700 82C747 82 743 36 790 36C821 36 819 52 850 52C892 52 888 30 930 30C974 30 971 108 1015 108C1059 108 1056 34 1100 34C1142 34 1138 66 1180 66C1219 66 1216 32 1255 32C1294 32 1291 98 1330 98C1377 98 1373 36 1420 36C1462 36 1458 70 1500 70C1552 70 1548 36 1600 36V0Z"/><path fill="#c97a2b" d="M0 0V34C36 34 34 88 70 88C112 88 108 30 150 30C184 30 181 58 215 58C254 58 251 26 290 26C333 26 329 112 372 112C415 112 412 28 455 28C499 28 496 52 540 52C576 52 574 24 610 24C657 24 653 76 700 76C747 76 743 30 790 30C821 30 819 46 850 46C892 46 888 24 930 24C974 24 971 102 1015 102C1059 102 1056 28 1100 28C1142 28 1138 60 1180 60C1219 60 1216 26 1255 26C1294 26 1291 92 1330 92C1377 92 1373 30 1420 30C1462 30 1458 64 1500 64C1552 64 1548 30 1600 30V0Z"/><path fill="#e8a552" d="M0 0V14C36 14 34 68 70 68C112 68 108 10 150 10C184 10 181 38 215 38C254 38 251 6 290 6C333 6 329 92 372 92C415 92 412 8 455 8C499 8 496 32 540 32C576 32 574 4 610 4C657 4 653 56 700 56C747 56 743 10 790 10C821 10 819 26 850 26C892 26 888 4 930 4C974 4 971 82 1015 82C1059 82 1056 8 1100 8C1142 8 1138 40 1180 40C1219 40 1216 6 1255 6C1294 6 1291 72 1330 72C1377 72 1373 10 1420 10C1462 10 1458 44 1500 44C1552 44 1548 10 1600 10V0Z"/></svg>
+    <header class="top">
+      <img src="/assets/lic.webp" alt="Licensed correndo com um pote de doce de leite" class="hero">
+      <div class="intro">
+        <h1>Doce de Lic</h1>
+        <p>O Licensed quer doce de leite. Escolha um dos nove joguinhos e ajude.</p>
+        <div class="pills">
+          <span id="homeOnline"></span>
+          <button id="pixBtn" type="button" hidden>Contribuir com Pix</button>
+        </div>
       </div>
+    </header>
+
+    <div class="shop">
       <fieldset class="modes">
         <legend>Escolha o jogo</legend>
-        <label><input type="radio" name="mode" value="labirinto"><span><canvas data-thumb="labirinto" width="240" height="180" aria-hidden="true"></canvas>Labirinto</span></label>
-        <label><input type="radio" name="mode" value="cobrinha1"><span><canvas data-thumb="cobrinha1" width="240" height="180" aria-hidden="true"></canvas>Cobrinha 1</span></label>
-        <label><input type="radio" name="mode" value="cobrinha2"><span><canvas data-thumb="cobrinha2" width="240" height="180" aria-hidden="true"></canvas>Cobrinha 2</span></label>
-        <label><input type="radio" name="mode" value="chuva"><span><canvas data-thumb="chuva" width="240" height="180" aria-hidden="true"></canvas>Chuva de Doce</span></label>
-        <label><input type="radio" name="mode" value="voador"><span><canvas data-thumb="voador" width="240" height="180" aria-hidden="true"></canvas>Lic Voador</span></label>
-        <label><input type="radio" name="mode" value="corrida"><span><canvas data-thumb="corrida" width="240" height="180" aria-hidden="true"></canvas>Corrida do Lic</span></label>
-        <label><input type="radio" name="mode" value="quebra"><span><canvas data-thumb="quebra" width="240" height="180" aria-hidden="true"></canvas>Quebra-Potes</span></label>
-        <label><input type="radio" name="mode" value="torre"><span><canvas data-thumb="torre" width="240" height="180" aria-hidden="true"></canvas>Torre de Potes</span></label>
-        <label><input type="radio" name="mode" value="invasao"><span><canvas data-thumb="invasao" width="240" height="180" aria-hidden="true"></canvas>Invasão</span></label>
+        <label><input type="radio" name="mode" value="labirinto"><span><canvas data-thumb="labirinto" width="480" height="360" aria-hidden="true"></canvas>Labirinto</span></label>
+        <label><input type="radio" name="mode" value="cobrinha1"><span><canvas data-thumb="cobrinha1" width="480" height="360" aria-hidden="true"></canvas>Cobrinha 1</span></label>
+        <label><input type="radio" name="mode" value="cobrinha2"><span><canvas data-thumb="cobrinha2" width="480" height="360" aria-hidden="true"></canvas>Cobrinha 2</span></label>
+        <label><input type="radio" name="mode" value="chuva"><span><canvas data-thumb="chuva" width="480" height="360" aria-hidden="true"></canvas>Chuva de Doce</span></label>
+        <label><input type="radio" name="mode" value="voador"><span><canvas data-thumb="voador" width="480" height="360" aria-hidden="true"></canvas>Lic Voador</span></label>
+        <label><input type="radio" name="mode" value="corrida"><span><canvas data-thumb="corrida" width="480" height="360" aria-hidden="true"></canvas>Corrida do Lic</span></label>
+        <label><input type="radio" name="mode" value="quebra"><span><canvas data-thumb="quebra" width="480" height="360" aria-hidden="true"></canvas>Quebra-Potes</span></label>
+        <label><input type="radio" name="mode" value="torre"><span><canvas data-thumb="torre" width="480" height="360" aria-hidden="true"></canvas>Torre de Potes</span></label>
+        <label><input type="radio" name="mode" value="invasao"><span><canvas data-thumb="invasao" width="480" height="360" aria-hidden="true"></canvas>Invasão</span></label>
       </fieldset>
-      <p id="about"></p>
-      <button id="playBtn" class="primary" type="button">Jogar</button>
-      <p class="hint"><span class="mouse" id="hintMouse"></span><span class="touch" id="hintTouch"></span></p>
-      <p class="hint" id="homeMsg" role="status"></p>
-      <button id="pixBtn" type="button" hidden>Contribuir com Pix</button>
+
+      <aside class="panel">
+        <canvas id="preview" width="480" height="270" aria-hidden="true"></canvas>
+        <h2 id="gameTitle"></h2>
+        <p id="about"></p>
+        <button id="playBtn" class="primary" type="button">Jogar<span id="playName"></span></button>
+        <p class="hint"><span class="mouse" id="hintMouse"></span><span class="touch" id="hintTouch"></span></p>
+        <p class="hint" id="homeMsg" role="status"></p>
+        <ul class="legend" id="legend"></ul>
+        <div class="tabs">
+          <button id="tabGame" type="button" aria-pressed="true">Deste jogo</button>
+          <button id="tabAll" type="button" aria-pressed="false">Geral</button>
+        </div>
+        <h3 id="rankTitle">Ranking</h3>
+        <p id="rankNote" class="hint" hidden>Em cada jogo, o 1º lugar vale 10 pontos, o 2º vale 9, até o 10º, que vale 1. Use sempre o mesmo nome.</p>
+        <ol id="homeRank"></ol>
+        <p id="homeEmpty" class="hint" hidden>Ninguém pontuou ainda. O primeiro lugar está livre.</p>
+      </aside>
     </div>
-    <div class="ranking">
-      <p id="homeOnline"></p>
-      <div class="tabs">
-        <button id="tabGame" type="button" aria-pressed="true">Deste jogo</button>
-        <button id="tabAll" type="button" aria-pressed="false">Geral</button>
+
+    <footer class="cloth">
+      <div class="dev">
+        <p>Feito por <b>Nereu Vieira Jr.</b></p>
+        <p>Especialista em TI e Desenvolvedor Full Stack em Campina Grande, PB</p>
+        <nav aria-label="Links do desenvolvedor">
+          <a href="https://www.nereujr.com.br/" target="_blank" rel="noopener">nereujr.com.br</a>
+          <a href="https://www.linkedin.com/in/nereu-vieira-jr-b8680538a/" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="https://github.com/nereuvjr-br/licensed-game" target="_blank" rel="noopener">Código no GitHub</a>
+        </nav>
       </div>
-      <h2 id="rankTitle">Ranking</h2>
-      <p id="rankNote" class="hint" hidden>Em cada jogo, o 1º lugar vale 10 pontos, o 2º vale 9, até o 10º, que vale 1. Use sempre o mesmo nome.</p>
-      <ol id="homeRank"></ol>
-      <p id="homeEmpty" class="hint" hidden>Ninguém pontuou ainda. O primeiro lugar está livre.</p>
-      <ul class="legend" id="legend"></ul>
-    </div>
+    </footer>
   </section>
 
   <dialog id="pix" class="card" aria-labelledby="pixTitle">
