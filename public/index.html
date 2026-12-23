@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Doce de Lic</title>
+  <meta name="description" content="Nove joguinhos do Licensed atrás de doce de leite, com ranking.">
+  <link rel="icon" href="/assets/lic-rosto.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Chango&display=swap">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <main id="game" hidden>
+    <header class="hud">
+      <div><span class="k">Pontos</span><strong id="score">0</strong></div>
+      <div class="mid"><span class="k" id="levelNo">Fase 1</span><strong id="levelName">Fazenda</strong></div>
+      <div class="end"><span class="k">Vidas</span><span id="lives"></span></div>
+    </header>
+    <canvas id="board" role="img" aria-label="Tabuleiro do jogo"></canvas>
+    <footer class="bar">
+      <div class="acts"><button id="quitBtn" type="button">Sair</button><button id="pauseBtn" type="button">Pausar</button></div>
+      <div class="link"><span id="ping" title="Tempo de ida e volta da tecla até o servidor"></span><span id="online"></span><span id="net" role="status"></span></div>
+      <button id="muteBtn" type="button">Som</button>
+    </footer>
+    <div id="pad" aria-hidden="true">
+      <svg viewBox="0 0 240 240">
+        <path class="base" d="M92 8h56a14 14 0 0 1 14 14v56h56a14 14 0 0 1 14 14v56a14 14 0 0 1-14 14h-56v56a14 14 0 0 1-14 14H92a14 14 0 0 1-14-14v-56H22a14 14 0 0 1-14-14V92a14 14 0 0 1 14-14h56V22A14 14 0 0 1 92 8Z"/>
+        <path data-dir="0" d="M120 28l24 34H96Z"/>
+        <path data-dir="1" d="M28 120l34-24v48Z"/>
+        <path data-dir="2" d="M120 212l24-34H96Z"/>
+        <path data-dir="3" d="M212 120l-34-24v48Z"/>
+      </svg>
+      <div class="slide"><svg viewBox="0 0 24 24"><path d="M16 4L6 12l10 8Z"/></svg><span>Arraste o dedo</span><svg viewBox="0 0 24 24"><path d="M8 4l10 8-10 8Z"/></svg></div>
+      <div class="tap"><span id="tapLabel"></span></div>
+    </div>
+  </main>
+
+  <section id="home" class="screen">
+    <div class="label">
+      <div class="brand">
+        <img src="/assets/lic.webp" alt="Licensed" class="hero">
+        <h1>Doce <br>de Lic</h1>
+      </div>
+      <fieldset class="modes">
+        <legend>Escolha o jogo</legend>
+        <label><input type="radio" name="mode" value="labirinto"><span><canvas data-thumb="labirinto" width="240" height="180" aria-hidden="true"></canvas>Labirinto</span></label>
+        <label><input type="radio" name="mode" value="cobrinha1"><span><canvas data-thumb="cobrinha1" width="240" height="180" aria-hidden="true"></canvas>Cobrinha 1</span></label>
+        <label><input type="radio" name="mode" value="cobrinha2"><span><canvas data-thumb="cobrinha2" width="240" height="180" aria-hidden="true"></canvas>Cobrinha 2</span></label>
+        <label><input type="radio" name="mode" value="chuva"><span><canvas data-thumb="chuva" width="240" height="180" aria-hidden="true"></canvas>Chuva de Doce</span></label>
+        <label><input type="radio" name="mode" value="voador"><span><canvas data-thumb="voador" width="240" height="180" aria-hidden="true"></canvas>Lic Voador</span></label>
+        <label><input type="radio" name="mode" value="corrida"><span><canvas data-thumb="corrida" width="240" height="180" aria-hidden="true"></canvas>Corrida do Lic</span></label>
+        <label><input type="radio" name="mode" value="quebra"><span><canvas data-thumb="quebra" width="240" height="180" aria-hidden="true"></canvas>Quebra-Potes</span></label>
+        <label><input type="radio" name="mode" value="torre"><span><canvas data-thumb="torre" width="240" height="180" aria-hidden="true"></canvas>Torre de Potes</span></label>
+        <label><input type="radio" name="mode" value="invasao"><span><canvas data-thumb="invasao" width="240" height="180" aria-hidden="true"></canvas>Invasão</span></label>
+      </fieldset>
+      <p id="about"></p>
+      <button id="playBtn" class="primary" type="button">Jogar</button>
+      <p class="hint"><span class="mouse" id="hintMouse"></span><span class="touch" id="hintTouch"></span></p>
+      <p class="hint" id="homeMsg" role="status"></p>
+      <button id="pixBtn" type="button" hidden>Contribuir com Pix</button>
+    </div>
+    <div class="ranking">
+      <p id="homeOnline"></p>
+      <div class="tabs">
+        <button id="tabGame" type="button" aria-pressed="true">Deste jogo</button>
+        <button id="tabAll" type="button" aria-pressed="false">Geral</button>
+      </div>
+      <h2 id="rankTitle">Ranking</h2>
+      <p id="rankNote" class="hint" hidden>Em cada jogo, o 1º lugar vale 10 pontos, o 2º vale 9, até o 10º, que vale 1. Use sempre o mesmo nome.</p>
+      <ol id="homeRank"></ol>
+      <p id="homeEmpty" class="hint" hidden>Ninguém pontuou ainda. O primeiro lugar está livre.</p>
+      <ul class="legend" id="legend"></ul>
+    </div>
+  </section>
+
+  <dialog id="pix" class="card" aria-labelledby="pixTitle">
+    <h2 id="pixTitle">Pague um doce pro Lic</h2>
+    <p>Contribua com o valor que quiser. É opcional e não muda nada no ranking.</p>
+    <img id="pixQr" alt="QR Code Pix" class="qr">
+    <dl>
+      <dt>Chave Pix</dt><dd id="pixKey"></dd>
+      <dt>Nome</dt><dd id="pixName"></dd>
+      <dt>Banco</dt><dd id="pixBank"></dd>
+    </dl>
+    <input id="pixCode" readonly aria-label="Código Pix copia e cola">
+    <div class="row">
+      <button id="pixCopy" class="primary" type="button">Copiar código</button>
+      <button id="pixClose" type="button">Fechar</button>
+    </div>
+    <p class="hint" id="pixMsg" role="status">No celular, copie o código e cole no app do seu banco.</p>
+  </dialog>
+
+  <section id="pause" class="screen dim" hidden>
+    <div class="card">
+      <h2 id="pauseTitle">Pausado</h2>
+      <p id="quitWarn" hidden>Se sair, você perde os pontos desta partida.</p>
+      <p>Você ainda tem <b id="pauseLeft">90</b> s de pausa nesta partida. Se acabar, ela não entra no ranking.</p>
+      <button id="resumeBtn" class="primary" type="button">Continuar</button>
+      <button id="leaveBtn" type="button">Sair da partida</button>
+    </div>
+  </section>
+
+  <section id="end" class="screen dim" hidden>
+    <div class="card">
+      <h2 id="endTitle">Fim de jogo</h2>
+      <p class="big" id="endScore">0</p>
+      <p id="endMsg" role="status"></p>
+      <form id="nameForm" hidden>
+        <label for="name">Seu nome no ranking</label>
+        <div class="row">
+          <input id="name" name="name" maxlength="14" minlength="2" autocomplete="nickname" required>
+          <button class="primary" type="submit">Salvar</button>
+        </div>
+      </form>
+      <ol id="endRank" hidden></ol>
+      <div class="row">
+        <button id="againBtn" type="button">Jogar de novo</button>
+        <button id="homeBtn" type="button">Início</button>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

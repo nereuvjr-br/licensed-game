@@ -1,0 +1,35 @@
+name: licensed-game
+
+services:
+  game:
+    build: .
+    image: licensed-game:latest
+    container_name: licensed-game
+    restart: unless-stopped
+    init: true
+    mem_limit: 256m
+    # Sem porta publicada: o jogo só é acessível pelo túnel, então dá para confiar no IP que ele informa.
+    environment:
+      TRUST_PROXY: "1"
+    volumes:
+      - ranking:/app/data
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: licensed-game-tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?defina TUNNEL_TOKEN no .env}
+    depends_on:
+      - game
+
+volumes:
+  ranking:
+
+# Sub-rede pequena e fixa: funciona mesmo em servidor que já esgotou as faixas automáticas do Docker.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 10.213.77.40/29

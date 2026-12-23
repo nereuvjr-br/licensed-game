@@ -1,0 +1,14 @@
+{
+  "name": "licensed-game",
+  "version": "1.0.0",
+  "description": "Nove joguinhos do Licensed atrás de doce de leite, com ranking conferido pelo servidor.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  }
+}
